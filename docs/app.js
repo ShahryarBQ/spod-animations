@@ -7,11 +7,11 @@
   const PLAY_SECONDS = 25;          // whole run at 1x
 
   const PRESETS = {
-    stragglers: { graph: "Wheel", m: 12, zeta: 0.2, Hc: 10, Hl: 1, tau: 4, c: 5, seed: 7,
+    stragglers: { graph: "Random", m: 12, zeta: 0.2, Hc: 10, Hl: 1, tau: 4, c: 5, seed: 7,
       diminishing: false, increasing: false },
     links: { graph: "Random", m: 15, zeta: 0.2, Hc: 1, Hl: 10, tau: 4, c: 5, seed: 3,
       diminishing: false, increasing: false },
-    noniid: { graph: "Wheel", m: 12, zeta: 1.5, Hc: 8, Hl: 3, tau: 4, c: 5, seed: 7,
+    noniid: { graph: "Random", m: 12, zeta: 2.0, Hc: 8, Hl: 3, tau: 4, c: 5, seed: 4,
       diminishing: false, increasing: false },
     directed: { graph: "Directed Random", m: 12, zeta: 0.5, Hc: 8, Hl: 5, tau: 4, c: 5, seed: 5,
       diminishing: false, increasing: false },
