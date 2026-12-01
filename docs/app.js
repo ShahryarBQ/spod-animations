@@ -318,9 +318,9 @@
     ctx.textAlign = "center";
     ctx.fillText("time (steps of the fastest client)", pad.l + pw / 2, h - 13);
 
-    if (key === "opt") {   // 1% target
+    if (key === "opt") {   // 5% target (headline)
       ctx.setLineDash([3, 4]); ctx.strokeStyle = css("--muted");
-      const y = Y(0.01);
+      const y = Y(0.05);
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -345,18 +345,22 @@
 
   // ------------------------------------------------------------ stats
   function writeStats() {
-    const tgt = 0.01 * run.e0;
-    const ts = run.timeToTarget(run.same, tgt), tp = run.timeToTarget(run.prop, tgt);
-    const fmt = (x) => (isFinite(x) ? Math.round(x).toLocaleString() : "never");
+    const fmt = (x) => (isFinite(x) ? Math.round(x).toLocaleString() : "–");
+    const speedup = (ts, tp) => (ts >= tp ? `proportional is ${(ts / tp).toFixed(1)}× faster`
+                                         : `proportional is ${(tp / ts).toFixed(1)}× slower`);
+    // headline: time to 5% of the initial error
+    const ts = run.timeToTarget(run.same, 0.05 * run.e0);
+    const tp = run.timeToTarget(run.prop, 0.05 * run.e0);
     document.getElementById("t-same").textContent = fmt(ts);
     document.getElementById("t-prop").textContent = fmt(tp);
-    let note = "";
-    if (isFinite(ts) && isFinite(tp))
-      note = ts >= tp ? `proportional is ${(ts / tp).toFixed(1)}× faster`
-                      : `proportional is ${(tp / ts).toFixed(1)}× slower`;
-    else if (!isFinite(tp))
-      note = run.cfg.increasing ? "error floor: try a longer run or more participation"
-                                : "error floor — turn on increasing participation";
+    let note = isFinite(ts) && isFinite(tp) ? speedup(ts, tp) : "";
+    // high accuracy (1%): what the schedules add
+    const hs = run.timeToTarget(run.same, 0.01 * run.e0);
+    const hp = run.timeToTarget(run.prop, 0.01 * run.e0);
+    if (isFinite(hs) && isFinite(hp))
+      note += ` · to 1%: ${fmt(hs)} vs ${fmt(hp)}`;
+    else if (!(run.cfg.diminishing && run.cfg.increasing))
+      note += " · for 1% accuracy, turn on both schedules";
     document.getElementById("t-note").textContent = note;
     document.getElementById("idle").textContent =
       run.cfg.Hc > 1 ? `${Math.round(100 * run.idle)}%` : "0%";
