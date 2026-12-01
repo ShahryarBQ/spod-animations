@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sporadic Decentralized Learning</title>
+<meta name="description" content="Interactive simulation of DSpodFL and Spod-GT: decentralized learning where each client computes and communicates in proportion to its resources.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Sporadic decentralized learning</h1>
+  <p class="lede">Clients train one model together by exchanging updates with their neighbors. Prior methods ask the
+    same work from every client, so each round waits for the slowest. <b>DSpodFL</b> and <b>Spod-GT</b> let every
+    client compute and communicate in proportion to its own resources. Change the network below and press
+    <kbd>Enter</kbd>.</p>
+</header>
+
+<main class="layout">
+  <form id="controls" class="panel controls" autocomplete="off">
+    <h2>Setup</h2>
+    <div class="presets" role="group" aria-label="Presets">
+      <button type="button" data-preset="stragglers">Stragglers</button>
+      <button type="button" data-preset="links">Slow links</button>
+      <button type="button" data-preset="noniid">Non-IID data</button>
+      <button type="button" data-preset="directed">Directed</button>
+    </div>
+
+    <label>Graph
+      <select name="graph">
+        <option>Cycle</option><option>Path</option><option>Star</option>
+        <option selected>Wheel</option><option>Complete</option><option>Random</option>
+        <option>Directed Wheel</option><option>Directed Random</option>
+      </select>
+    </label>
+    <p class="hint" id="algo-hint"></p>
+
+    <label>Clients <output name="m_out"></output>
+      <input type="range" name="m" min="4" max="30" step="1" value="12">
+    </label>
+    <label>Data heterogeneity ζ <output name="zeta_out"></output>
+      <input type="range" name="zeta" min="0" max="2" step="0.1" value="0.2">
+    </label>
+    <p class="hint">0 = every client has the same true model (IID); larger = clients' data disagree.</p>
+    <label>Compute heterogeneity <output name="Hc_out"></output>
+      <input type="range" name="Hc" min="1" max="20" step="1" value="10">
+    </label>
+    <p class="hint">Fastest ÷ slowest client speed.</p>
+    <label>Link heterogeneity <output name="Hl_out"></output>
+      <input type="range" name="Hl" min="1" max="20" step="1" value="1">
+    </label>
+    <p class="hint">Fastest ÷ slowest link speed.</p>
+    <label>Local steps per round τ <output name="tau_out"></output>
+      <input type="range" name="tau" min="1" max="20" step="1" value="4">
+    </label>
+    <label>Communication cost <output name="c_out"></output>
+      <input type="range" name="c" min="1" max="20" step="1" value="5">
+    </label>
+    <p class="hint">One exchange on the fastest link costs this many steps of the fastest client.</p>
+    <label>Random seed
+      <input type="number" name="seed" min="1" max="9999" step="1" value="7">
+    </label>
+    <button type="submit" class="run">Run</button>
+  </form>
+
+  <section class="results">
+    <div class="cards">
+      <article class="panel card" data-scheme="same">
+        <header>
+          <h2><span class="swatch same"></span>Same work for all clients</h2>
+          <p class="sub">Prior work: everyone runs τ steps and uses every link, every round</p>
+        </header>
+        <div class="views">
+          <figure><svg class="net" viewBox="-1.3 -1.3 2.6 2.6" role="img" aria-label="Network, same work"></svg>
+            <figcaption>Network</figcaption></figure>
+          <figure><canvas class="models" aria-label="Client models, same work"></canvas>
+            <figcaption>Client models</figcaption></figure>
+        </div>
+        <p class="status" aria-live="off"></p>
+      </article>
+      <article class="panel card" data-scheme="prop">
+        <header>
+          <h2><span class="swatch prop"></span>Work proportional to resources</h2>
+          <p class="sub" id="prop-sub">Sporadic: client i steps with probability equal to its speed</p>
+        </header>
+        <div class="views">
+          <figure><svg class="net" viewBox="-1.3 -1.3 2.6 2.6" role="img" aria-label="Network, proportional work"></svg>
+            <figcaption>Network</figcaption></figure>
+          <figure><canvas class="models" aria-label="Client models, proportional work"></canvas>
+            <figcaption>Client models</figcaption></figure>
+        </div>
+        <p class="status" aria-live="off"></p>
+      </article>
+    </div>
+
+    <div class="legend panel">
+      <span><i class="dot computing"></i>computing</span>
+      <span><i class="dot idle"></i>skipping (sporadic)</span>
+      <span><i class="dot waiting"></i>waiting for stragglers</span>
+      <span><i class="bar active"></i>link in use</span>
+      <span>node size = client speed · link width = link speed</span>
+      <span><i class="star">★</i>global optimum <i class="cross">×</i>clients' local optima <i class="mean">◆</i>average model</span>
+    </div>
+
+    <div class="timeline panel">
+      <button type="button" id="play" aria-label="Pause">❚❚</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time">
+      <span id="clock">t = 0</span>
+      <label class="speed">Speed
+        <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option>
+          <option value="2">2×</option><option value="4">4×</option></select>
+      </label>
+    </div>
+
+    <div class="charts">
+      <figure class="panel"><figcaption>Optimality error ‖θ̄ − θ*‖²</figcaption><canvas id="chart-opt"></canvas></figure>
+      <figure class="panel"><figcaption>Consensus error (spread of client models)</figcaption><canvas id="chart-cons"></canvas></figure>
+    </div>
+    <p class="panel stats" id="stats"></p>
+
+    <section class="panel explain">
+      <h2>What you are seeing</h2>
+      <ul>
+        <li><b>Same work.</b> In every round, all clients run τ gradient steps and then talk to their neighbors. Fast
+          clients finish early and sit idle (dashed outline) until the slowest client and the slowest link are done.</li>
+        <li><b>Work proportional to resources.</b> Rounds move at the pace of the fastest client. In each step slot, a client
+          computes with probability equal to its speed, and each link is used with probability equal to its speed.
+          Fast clients do more work, and their progress reaches slow clients through the network.</li>
+        <li><b>Undirected graphs</b> run DSpodFL (gossip averaging). <b>Directed graphs</b> run Spod-GT (push-pull
+          gradient tracking), which also works when links go one way only.</li>
+        <li><b>Caveat.</b> With heterogeneous data, sporadic computation weights fast clients' data more. The error
+          then levels off at a floor of order (1 − d<sub>min</sub>)δ², as predicted by the DSpodFL analysis. Try the
+          <em>Non-IID data</em> preset.</li>
+      </ul>
+      <p class="small">The task is synthetic 2-D linear regression (20 samples per client) so the models can be drawn.
+        Time is measured in steps of the fastest client.</p>
+      <p class="small">Papers:
+        <a href="https://arxiv.org/abs/2402.03448">Decentralized Sporadic Federated Learning (DSpodFL), ICLR 2025</a> ·
+        <a href="https://arxiv.org/abs/2602.00791">Sporadic Gradient Tracking over Directed Graphs (Spod-GT)</a></p>
+    </section>
+  </section>
+</main>
+
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
