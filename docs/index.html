@@ -20,11 +20,11 @@
   <form id="controls" class="panel controls" autocomplete="off">
     <h2>Setup</h2>
     <div class="presets" role="group" aria-label="Presets">
-      <button type="button" data-preset="stragglers">Stragglers</button>
-      <button type="button" data-preset="links">Slow links</button>
-      <button type="button" data-preset="noniid">Non-IID data</button>
-      <button type="button" data-preset="directed">Directed</button>
+      <button type="button" data-preset="undirected">Undirected<br><small>DSpodFL</small></button>
+      <button type="button" data-preset="directed">Directed<br><small>Spod-GT</small></button>
     </div>
+    <p class="hint">Both: data, compute and links all heterogeneous. Turn on the schedules below to remove the
+      error floor.</p>
 
     <label>Graph
       <select name="graph">
@@ -138,8 +138,8 @@
         <li><b>Undirected graphs</b> run DSpodFL (gossip averaging). <b>Directed graphs</b> run Spod-GT (push-pull
           gradient tracking), which also works when links go one way only.</li>
         <li><b>Caveat.</b> With heterogeneous data, sporadic computation weights fast clients' data more. The error
-          then levels off at a floor of order (1 − d<sub>min</sub>)δ², as predicted by the DSpodFL analysis. Try the
-          <em>Non-IID data</em> preset, then turn on both schedules: a diminishing step size reduces the noise, and
+          then levels off at a floor of order (1 − d<sub>min</sub>)δ², as predicted by the DSpodFL analysis. Run a preset,
+          then turn on both schedules: a diminishing step size reduces the noise, and
           participation that rises toward 1 removes the floor (DSpodFL, Appendix I), at the price of longer slots
           later on. The remaining jitter in the consensus error comes from random link use.</li>
       </ul>

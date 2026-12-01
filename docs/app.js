@@ -6,15 +6,13 @@
   const form = document.getElementById("controls");
   const PLAY_SECONDS = 25;          // whole run at 1x
 
+  // Both presets have heterogeneous data, compute and links; they differ
+  // only in the graph (same node layout, one-way links for Spod-GT).
+  const BASE = { m: 12, zeta: 1.0, Hc: 10, Hl: 10, tau: 4, c: 5, seed: 9,
+                 diminishing: false, increasing: false };
   const PRESETS = {
-    stragglers: { graph: "Random", m: 12, zeta: 1.5, Hc: 20, Hl: 1, tau: 4, c: 5, seed: 11,
-      diminishing: false, increasing: false },
-    links: { graph: "Random", m: 15, zeta: 2.0, Hc: 5, Hl: 20, tau: 4, c: 5, seed: 16,
-      diminishing: false, increasing: false },
-    noniid: { graph: "Random", m: 12, zeta: 2.0, Hc: 8, Hl: 3, tau: 4, c: 5, seed: 4,
-      diminishing: false, increasing: false },
-    directed: { graph: "Directed Random", m: 12, zeta: 1.0, Hc: 8, Hl: 5, tau: 4, c: 5, seed: 7,
-      diminishing: false, increasing: false },
+    undirected: { ...BASE, graph: "Random" },
+    directed: { ...BASE, graph: "Directed Random" },
   };
 
   let run = null;        // result of Sim.simulate
@@ -406,8 +404,8 @@
   new ResizeObserver(() => run && render()).observe(document.querySelector(".results"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => run && render());
 
-  writeForm(PRESETS.stragglers);
-  form.querySelector('[data-preset="stragglers"]').classList.add("active");
+  writeForm(PRESETS.undirected);
+  form.querySelector('[data-preset="undirected"]').classList.add("active");
   start(readForm());
   requestAnimationFrame(frame);
 })();
