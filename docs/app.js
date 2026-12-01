@@ -13,7 +13,7 @@
       diminishing: false, increasing: false },
     noniid: { graph: "Random", m: 12, zeta: 2.0, Hc: 8, Hl: 3, tau: 4, c: 5, seed: 4,
       diminishing: false, increasing: false },
-    directed: { graph: "Directed Random", m: 12, zeta: 0.5, Hc: 8, Hl: 5, tau: 4, c: 5, seed: 5,
+    directed: { graph: "Directed Random", m: 12, zeta: 1.0, Hc: 8, Hl: 5, tau: 4, c: 5, seed: 7,
       diminishing: false, increasing: false },
   };
 
