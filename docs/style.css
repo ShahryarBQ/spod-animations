@@ -156,3 +156,7 @@ figcaption { font-size: 12px; color: var(--muted); text-align: center; }
   .timeline { flex-wrap: wrap; }
   .timeline input[type="range"] { order: 3; flex-basis: 100%; }
 }
+.schedules { border: 1px solid var(--grid); border-radius: 8px; margin: 8px 0 0; padding: 6px 10px 8px; }
+.schedules legend { font-weight: 600; font-size: 13.5px; padding: 0 4px; }
+.controls label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 600; }
+.controls label.check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }

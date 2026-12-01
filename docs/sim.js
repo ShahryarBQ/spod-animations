@@ -321,11 +321,18 @@
     const m = g.m, w = mixingWeights(g), E = g.edges.length;
     const sMin = Math.min(...s), bMin = E ? Math.min(...b) : 1;
     const same = kind === "same";
-    const lr = (g.directed ? 0.12 : 0.2) / p.L;
-    const compTime = same ? tau / sMin : tau;
+    const lr0 = (g.directed ? 0.12 : 0.2) / p.L;
     const commTime = same ? c / bMin : c;
-    const roundTime = compTime + commTime;
     const ones = new Array(m).fill(true);
+    // schedules (k = computation slots so far):
+    //   step size    alpha_k = alpha_0 / sqrt(1 + k / K)       (if diminishing)
+    //   participation d_i(k) = 1 - (1 - s_i) phi_k,  phi_k = 1 / sqrt(1 + k / K)
+    // as in DSpodFL App. I (d_i = 1 - eta_i alpha_k, increasing over time).
+    // A client computing more often than its speed allows stretches the
+    // slot: slot length = max_i d_i / s_i (>= 1).
+    const K = cfg.decaySlots;
+    const decay = (k) => 1 / Math.sqrt(1 + k / K);
+    let slot = 0;
 
     let x = copy(p.theta0);
     // gradient tracking state (directed only): y tracks the average of
@@ -338,9 +345,16 @@
     let t = 0;
     for (let k = 0; k < cfg.maxRounds && t < cfg.tEnd; k++) {
       // ---- computation phase
+      const d = same ? null : s.map((si) =>
+        cfg.increasing ? 1 - (1 - si) * decay(slot) : si);
+      const slotLen = same ? 1 / sMin
+                           : Math.max(1, ...d.map((di, i) => di / s[i]));
+      const compTime = tau * slotLen;
       const slots = [];
       for (let q = 0; q < tau; q++) {
-        const v = same ? ones : s.map((si) => rng.uniform() < si);
+        const lr = cfg.diminishing ? lr0 * decay(slot) : lr0;
+        slot++;
+        const v = same ? ones : d.map((di) => rng.uniform() < di);
         slots.push(v);
         if (!g.directed) {
           for (let i = 0; i < m; i++) {
@@ -366,11 +380,12 @@
       else [x, y] = pushPull(x, y, g, w, active);
 
       const t0 = t;
-      t += roundTime;
-      rounds.push({ t0, tComp: t0 + compTime, t1: t, slots, active,
-                    x: copy(x), ...errors(p, x) });
+      t += compTime + commTime;
+      const dMean = same ? 1 : d.reduce((a, b) => a + b, 0) / m;
+      rounds.push({ t0, tComp: t0 + compTime, t1: t, slotLen, dMean, slots,
+                    active, x: copy(x), ...errors(p, x) });
     }
-    return { kind, rounds, compTime, commTime, roundTime, lr };
+    return { kind, rounds, commTime, lr0 };
   }
 
   /** Time at which the optimality error first drops to `target`. */
@@ -387,12 +402,14 @@
   }
 
   /**
-   * cfg: { graph, m, zeta, Hc, Hl, tau, c, seed }
+   * cfg: { graph, m, zeta, Hc, Hl, tau, c, seed, diminishing, increasing,
+   *        decaySlots }
    * Same work runs until its optimality error falls below 1e-4 of the
-   * initial error (at most 300 rounds); proportional runs for the same
-   * wall-clock time.
+   * initial error or 3x its time to 1% (at most 300 rounds); proportional
+   * runs for the same wall-clock time.
    */
   function simulate(cfg) {
+    cfg = { diminishing: false, increasing: false, decaySlots: 100, ...cfg };
     const rng = makeRng(cfg.seed);
     const g = makeGraph(cfg.graph, cfg.m, rng);
     const p = makeProblem(cfg.m, cfg.zeta, rng);
@@ -402,11 +419,18 @@
 
     const same = runScheme("same", { ...cfg, maxRounds: 300, tEnd: Infinity },
                            g, p, s, b, makeRng(cfg.seed + 1));
-    // trim same work after it is converged (keeps the animation short)
+    // end the run once same work has converged (1e-4 of the initial error)
+    // or after 3x its time to reach 1%, whichever is first; this keeps the
+    // animation on the interesting part when same work plateaus
     const R = same.rounds;
     let last = R.findIndex((r, k) => k > 0 && r.opt < 1e-4 * e0);
     if (last < 0) last = R.length - 1;
-    same.rounds = R.slice(0, Math.min(R.length, last + 2));
+    const t1pct = timeToTarget(same, 0.01 * e0);
+    if (isFinite(t1pct)) {
+      const k3 = R.findIndex((r) => r.t1 >= 3 * t1pct);
+      if (k3 > 0) last = Math.min(last, k3);
+    }
+    same.rounds = R.slice(0, Math.min(R.length, last + 1));
     const tEnd = same.rounds[same.rounds.length - 1].t1;
     const prop = runScheme("prop", { ...cfg, maxRounds: 200000, tEnd },
                            g, p, s, b, makeRng(cfg.seed + 2));

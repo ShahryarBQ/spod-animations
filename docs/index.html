@@ -57,6 +57,15 @@
       <input type="range" name="c" min="1" max="20" step="1" value="5">
     </label>
     <p class="hint">One exchange on the fastest link costs this many steps of the fastest client.</p>
+    <fieldset class="schedules">
+      <legend>Schedules</legend>
+      <label class="check"><input type="checkbox" name="diminishing"> Diminishing step size</label>
+      <p class="hint">α<sub>k</sub> = α<sub>0</sub> / √(1 + k/100), for both schemes. Less noise; reaches the
+        exact optimum, more slowly.</p>
+      <label class="check"><input type="checkbox" name="increasing"> Increasing participation</label>
+      <p class="hint">Each client's computing probability d<sub>i</sub> rises from its speed toward 1 (DSpodFL,
+        App. I). Removes the data-heterogeneity floor, but slow clients then need longer slots.</p>
+    </fieldset>
     <label>Random seed
       <input type="number" name="seed" min="1" max="9999" step="1" value="7">
     </label>
@@ -130,7 +139,9 @@
           gradient tracking), which also works when links go one way only.</li>
         <li><b>Caveat.</b> With heterogeneous data, sporadic computation weights fast clients' data more. The error
           then levels off at a floor of order (1 − d<sub>min</sub>)δ², as predicted by the DSpodFL analysis. Try the
-          <em>Non-IID data</em> preset.</li>
+          <em>Non-IID data</em> preset, then turn on both schedules: a diminishing step size reduces the noise, and
+          participation that rises toward 1 removes the floor (DSpodFL, Appendix I), at the price of longer slots
+          later on. The remaining jitter in the consensus error comes from random link use.</li>
       </ul>
       <p class="small">The task is synthetic 2-D linear regression (20 samples per client) so the models can be drawn.
         Time is measured in steps of the fastest client.</p>

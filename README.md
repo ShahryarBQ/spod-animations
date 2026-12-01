@@ -23,6 +23,8 @@ python heterogeneity_figure.py    # figure 3, Cycle and Wheel (cached in cache/;
 
 ## Interactive page (`docs/`)
 
+**Live: https://shahryarbq.github.io/spod-animations/**
+
 A static page (GitHub Pages serves `docs/`) where visitors pick the graph, number of clients, data heterogeneity,
 compute and link heterogeneity, local steps τ and communication cost, and watch "same work for all clients" vs
 "work proportional to resources" (DSpodFL on undirected graphs, Spod-GT on directed ones) side by side: which

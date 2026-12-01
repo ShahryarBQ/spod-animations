@@ -7,10 +7,14 @@
   const PLAY_SECONDS = 25;          // whole run at 1x
 
   const PRESETS = {
-    stragglers: { graph: "Wheel", m: 12, zeta: 0.2, Hc: 10, Hl: 1, tau: 4, c: 5, seed: 7 },
-    links: { graph: "Random", m: 15, zeta: 0.2, Hc: 1, Hl: 10, tau: 4, c: 5, seed: 3 },
-    noniid: { graph: "Wheel", m: 12, zeta: 1.5, Hc: 8, Hl: 3, tau: 4, c: 5, seed: 7 },
-    directed: { graph: "Directed Random", m: 12, zeta: 0.5, Hc: 8, Hl: 5, tau: 4, c: 5, seed: 5 },
+    stragglers: { graph: "Wheel", m: 12, zeta: 0.2, Hc: 10, Hl: 1, tau: 4, c: 5, seed: 7,
+      diminishing: false, increasing: false },
+    links: { graph: "Random", m: 15, zeta: 0.2, Hc: 1, Hl: 10, tau: 4, c: 5, seed: 3,
+      diminishing: false, increasing: false },
+    noniid: { graph: "Wheel", m: 12, zeta: 1.5, Hc: 8, Hl: 3, tau: 4, c: 5, seed: 7,
+      diminishing: false, increasing: false },
+    directed: { graph: "Directed Random", m: 12, zeta: 0.5, Hc: 8, Hl: 5, tau: 4, c: 5, seed: 5,
+      diminishing: false, increasing: false },
   };
 
   let run = null;        // result of Sim.simulate
@@ -28,11 +32,16 @@
       graph: f.get("graph"), m: +f.get("m"), zeta: +f.get("zeta"), Hc: +f.get("Hc"),
       Hl: +f.get("Hl"), tau: +f.get("tau"), c: +f.get("c"),
       seed: Math.max(1, Math.round(+f.get("seed") || 1)),
+      diminishing: form.elements.diminishing.checked,
+      increasing: form.elements.increasing.checked,
     };
   }
 
   function writeForm(cfg) {
-    for (const [k, v] of Object.entries(cfg)) form.elements[k].value = v;
+    for (const [k, v] of Object.entries(cfg)) {
+      const el = form.elements[k];
+      if (el.type === "checkbox") el.checked = v; else el.value = v;
+    }
     syncOutputs();
   }
 
@@ -145,7 +154,7 @@
           for (let i = 0; i < m; i++)
             nodeState[i] = time - r.t0 < run.cfg.tau / run.s[i] ? "computing" : "waiting";
         } else {
-          const q = Math.min(r.slots.length - 1, Math.floor(time - r.t0));
+          const q = Math.min(r.slots.length - 1, Math.floor((time - r.t0) / r.slotLen));
           for (let i = 0; i < m; i++) nodeState[i] = r.slots[q][i] ? "computing" : "idle";
         }
       } else {
@@ -179,7 +188,9 @@
       phase = `${computing} computing` + (waiting ? `, ${waiting} waiting` : "");
     else phase = `${links} link${links === 1 ? "" : "s"} in use`;
     const err = currentError(trace, time).opt / run.e0;
-    v.status.textContent = `round ${done ? k : k} · ${phase} · error ${(100 * err).toPrecision(2)}% of initial`;
+    const part = scheme === "prop" && run.cfg.increasing
+      ? ` · participation ${Math.round(100 * r.dMean)}%` : "";
+    v.status.textContent = `round ${k} · ${phase}${part} · error ${+(100 * err).toPrecision(2)}% of initial`;
   }
 
   // ------------------------------------------------------------ models
