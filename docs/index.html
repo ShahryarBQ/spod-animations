@@ -6,7 +6,7 @@
 <title>Sporadic Decentralized Learning</title>
 <meta name="description" content="Interactive simulation of DSpodFL and Spod-GT: decentralized learning where each client computes and communicates in proportion to its resources.">
 <!-- bump ?v= on every change so browsers never mix old and new files -->
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -72,26 +72,26 @@
     <div class="cards">
       <article class="panel card" data-scheme="same">
         <header>
-          <h2><span class="swatch same"></span>Same work</h2>
-          <p class="sub">Every client, every link, every round</p>
+          <h2><span class="swatch same"></span><span id="same-title">Baseline</span></h2>
+          <p class="sub">Same work from every client, every round</p>
         </header>
         <div class="views">
-          <figure><svg class="net" viewBox="-1.3 -1.3 2.6 2.6" role="img" aria-label="Network, same work"></svg>
+          <figure><svg class="net" viewBox="-1.3 -1.3 2.6 2.6" role="img" aria-label="Network, baseline"></svg>
             <figcaption>Network</figcaption></figure>
-          <figure><canvas class="models" aria-label="Client models, same work"></canvas>
+          <figure><canvas class="models" aria-label="Client models, baseline"></canvas>
             <figcaption>Client models</figcaption></figure>
         </div>
         <p class="status" aria-live="off"></p>
       </article>
       <article class="panel card" data-scheme="prop">
         <header>
-          <h2><span class="swatch prop"></span><span id="prop-title">Proportional work</span></h2>
-          <p class="sub">Each client and link at its own pace</p>
+          <h2><span class="swatch prop"></span><span id="prop-title">Ours</span></h2>
+          <p class="sub">Work in proportion to each client's resources</p>
         </header>
         <div class="views">
-          <figure><svg class="net" viewBox="-1.3 -1.3 2.6 2.6" role="img" aria-label="Network, proportional work"></svg>
+          <figure><svg class="net" viewBox="-1.3 -1.3 2.6 2.6" role="img" aria-label="Network, ours"></svg>
             <figcaption>Network</figcaption></figure>
-          <figure><canvas class="models" aria-label="Client models, proportional work"></canvas>
+          <figure><canvas class="models" aria-label="Client models, ours"></canvas>
             <figcaption>Client models</figcaption></figure>
         </div>
         <p class="status" aria-live="off"></p>
@@ -120,7 +120,7 @@
       <div class="panel tile">
         <span class="tile-label">Time to reach</span>
         <table class="tt">
-          <thead><tr><th></th><th class="same">Same work</th><th class="prop">Proportional</th><th></th></tr></thead>
+          <thead><tr><th></th><th class="same">Baseline</th><th class="prop">Ours</th><th></th></tr></thead>
           <tbody>
             <tr><th>5% error</th><td id="t5-same">–</td><td id="t5-prop">–</td><td id="t5-x" class="x"></td></tr>
             <tr><th>1% error</th><td id="t1-same">–</td>
@@ -132,10 +132,10 @@
         </table>
       </div>
       <div class="panel tile">
-        <span class="tile-label">Compute capacity in use so far</span>
+        <span class="tile-label">Compute left idle so far</span>
         <div class="tile-pair">
-          <span><b class="num same" id="u-same">–</b><small>same work</small></span>
-          <span><b class="num prop" id="u-prop">–</b><small>proportional</small></span>
+          <span><b class="num same" id="u-same">–</b><small>baseline</small></span>
+          <span><b class="num prop" id="u-prop">–</b><small>ours</small></span>
         </div>
       </div>
     </div>
@@ -148,11 +148,10 @@
     <details class="panel explain">
       <summary>How it works</summary>
       <ul>
-        <li><b>Same work:</b> all clients run τ gradient steps, then every link is used. Fast clients wait (dashed)
+        <li><b>Baseline</b> (DFedAvg, or AB/Push-Pull on directed graphs): all clients run τ gradient steps, then every link is used. Fast clients wait (dashed)
           for the slowest client and link.</li>
-        <li><b>Proportional work:</b> rounds move at the fastest client's pace; each client computes, and each link
-          is used, with probability equal to its speed. DSpodFL on undirected graphs, Spod-GT (gradient tracking)
-          on directed ones.</li>
+        <li><b>Ours</b> (DSpodFL, or Spod-GT on directed graphs): rounds move at the fastest client's pace; each client computes, and each link
+          is used, with probability equal to its speed, so no capacity sits idle.</li>
         <li><b>Schedules:</b> with heterogeneous data, fast clients' data weigh a bit more
           ((1 − d<sub>min</sub>)δ² in the DSpodFL analysis). A diminishing step size and rising participation
           let the sporadic methods converge to the exact optimum.</li>
@@ -168,7 +167,7 @@
   </section>
 </main>
 
-<script src="sim.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="sim.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

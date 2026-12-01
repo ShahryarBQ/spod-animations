@@ -372,11 +372,12 @@
     document.getElementById("inc-label").textContent =
       !run.cfg.increasing && !isFinite(run.timeToTarget(run.prop, 0.01 * run.e0))
         ? "turn on" : "Increasing participation";
-    document.getElementById("prop-title").textContent =
-      `Proportional work · ${run.graph.directed ? "Spod-GT" : "DSpodFL"}`;
+    const directed = run.graph.directed;
+    document.getElementById("same-title").textContent = `Baseline · ${directed ? "AB/Push-Pull" : "DFedAvg"}`;
+    document.getElementById("prop-title").textContent = `Ours · ${directed ? "Spod-GT" : "DSpodFL"}`;
   }
 
-  /** Average compute capacity in use over the compute phases up to `time`. */
+  /** Average share of compute capacity in use over the compute phases up to `time`. */
   function utilization(trace, time) {
     let busy = 0, span = 0;
     for (let k = 1; k < trace.rounds.length; k++) {
@@ -392,7 +393,8 @@
   function writeUtilization() {
     for (const s of ["same", "prop"]) {
       const u = utilization(run[s], Math.max(t, 1e-9));
-      document.getElementById(`u-${s}`).textContent = u === null ? "–" : `${Math.round(100 * u)}%`;
+      // shown as idle share: the capacity a scheme leaves unused
+      document.getElementById(`u-${s}`).textContent = u === null ? "–" : `${Math.round(100 * (1 - u))}%`;
     }
   }
 

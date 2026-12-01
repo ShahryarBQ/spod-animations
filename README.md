@@ -10,10 +10,10 @@ An interactive simulation for
 Pick the graph, number of clients, data heterogeneity, compute and link heterogeneity, local steps τ and
 communication cost, and watch two schemes side by side on the same network:
 
-- **Same work for all clients** (prior work): every client runs τ steps and uses every link each round, so rounds
-  wait for the slowest client and the slowest link.
-- **Work proportional to resources**: each client computes, and each link is used, with probability equal to its
-  speed. DSpodFL on undirected graphs, Spod-GT (push-pull gradient tracking) on directed graphs.
+- **Baseline, same work for all clients** (DFedAvg; AB/Push-Pull on directed graphs): every client runs τ steps
+  and uses every link each round, so rounds wait for the slowest client and the slowest link.
+- **Ours, work proportional to resources** (DSpodFL; Spod-GT on directed graphs): each client computes, and each
+  link is used, with probability equal to its speed.
 
 The page shows which clients compute and which links are used, the client models moving in 2-D, and the
 optimality and consensus error over time. Two optional schedules, a diminishing step size and participation that
