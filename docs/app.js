@@ -7,7 +7,7 @@
   const PLAY_SECONDS = 25;          // whole run at 1x
 
   const PRESETS = {
-    stragglers: { graph: "Random", m: 12, zeta: 0.2, Hc: 10, Hl: 1, tau: 4, c: 5, seed: 7,
+    stragglers: { graph: "Random", m: 12, zeta: 1.5, Hc: 20, Hl: 1, tau: 4, c: 5, seed: 11,
       diminishing: false, increasing: false },
     links: { graph: "Random", m: 15, zeta: 0.2, Hc: 1, Hl: 10, tau: 4, c: 5, seed: 3,
       diminishing: false, increasing: false },
