@@ -187,3 +187,12 @@ button.ghost { align-self: flex-start; margin-top: 4px; font-size: 12.5px; paddi
 .explain summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .explain ul { margin-top: 8px; }
 .papers { font-size: 13px; color: var(--muted); text-align: center; padding: 4px 0 0; }
+.tt { border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.tt th, .tt td { text-align: left; padding: 3px 14px 3px 0; }
+.tt thead th { font-size: 12px; font-weight: 600; }
+.tt thead th.same { color: var(--same); }
+.tt thead th.prop { color: var(--prop); }
+.tt tbody th { font-size: 13px; font-weight: 500; color: var(--ink2); }
+.tt tbody td { font-size: 22px; font-weight: 700; }
+.tt tbody td.need { font-size: 13px; font-weight: 500; color: var(--ink2); }
+.tt td.x { font-size: 13px; font-weight: 600; color: var(--prop); }

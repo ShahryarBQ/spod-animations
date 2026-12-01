@@ -345,27 +345,43 @@
 
   // ------------------------------------------------------------ stats
   function writeStats() {
-    const fmt = (x) => (isFinite(x) ? Math.round(x).toLocaleString() : "–");
-    const speedup = (ts, tp) => (ts >= tp ? `proportional is ${(ts / tp).toFixed(1)}× faster`
-                                         : `proportional is ${(tp / ts).toFixed(1)}× slower`);
-    // headline: time to 5% of the initial error
-    const ts = run.timeToTarget(run.same, 0.05 * run.e0);
-    const tp = run.timeToTarget(run.prop, 0.05 * run.e0);
-    document.getElementById("t-same").textContent = fmt(ts);
-    document.getElementById("t-prop").textContent = fmt(tp);
-    let note = isFinite(ts) && isFinite(tp) ? speedup(ts, tp) : "";
-    // high accuracy (1%): what the schedules add
-    const hs = run.timeToTarget(run.same, 0.01 * run.e0);
-    const hp = run.timeToTarget(run.prop, 0.01 * run.e0);
-    if (isFinite(hs) && isFinite(hp))
-      note += ` · to 1%: ${fmt(hs)} vs ${fmt(hp)}`;
-    else if (!(run.cfg.diminishing && run.cfg.increasing))
-      note += " · for 1% accuracy, turn on both schedules";
-    document.getElementById("t-note").textContent = note;
-    document.getElementById("idle").textContent =
-      run.cfg.Hc > 1 ? `${Math.round(100 * run.idle)}%` : "0%";
+    const fmt = (x) => Math.round(x).toLocaleString();
+    const set = (id, txt, cls) => {
+      const el = document.getElementById(id);
+      el.textContent = txt; el.className = cls || "";
+    };
+    for (const [pct, key] of [[0.05, "t5"], [0.01, "t1"]]) {
+      const ts = run.timeToTarget(run.same, pct * run.e0);
+      const tp = run.timeToTarget(run.prop, pct * run.e0);
+      set(`${key}-same`, isFinite(ts) ? fmt(ts) : "–");
+      if (isFinite(tp)) set(`${key}-prop`, fmt(tp));
+      else set(`${key}-prop`, run.cfg.increasing ? "needs a longer run"
+                                                 : "requires increasing participation", "need");
+      set(`${key}-x`, isFinite(ts) && isFinite(tp)
+        ? (ts >= tp ? `${(ts / tp).toFixed(1)}× faster` : `${(tp / ts).toFixed(1)}× slower`) : "", "x");
+    }
     document.getElementById("prop-title").textContent =
       `Proportional work · ${run.graph.directed ? "Spod-GT" : "DSpodFL"}`;
+  }
+
+  /** Average compute capacity in use over the compute phases up to `time`. */
+  function utilization(trace, time) {
+    let busy = 0, span = 0;
+    for (let k = 1; k < trace.rounds.length; k++) {
+      const r = trace.rounds[k];
+      if (r.t0 >= time) break;
+      const len = Math.min(time, r.tComp) - r.t0;
+      if (len <= 0) continue;
+      busy += r.util * len; span += len;
+    }
+    return span > 0 ? busy / span : null;
+  }
+
+  function writeUtilization() {
+    for (const s of ["same", "prop"]) {
+      const u = utilization(run[s], Math.max(t, 1e-9));
+      document.getElementById(`u-${s}`).textContent = u === null ? "–" : `${Math.round(100 * u)}%`;
+    }
   }
 
   // ------------------------------------------------------------ loop
@@ -377,6 +393,7 @@
     for (const s of ["same", "prop"]) { drawNetwork(s, t); drawModels(s, t); }
     drawChart(document.getElementById("chart-opt"), "opt", t);
     drawChart(document.getElementById("chart-cons"), "cons", t);
+    writeUtilization();
     scrub.value = Math.round((1000 * t) / run.tEnd);
     clock.textContent = `t = ${Math.round(t)}`;
   }

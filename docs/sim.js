@@ -381,8 +381,14 @@
       const t0 = t;
       t += compTime + commTime;
       const dMean = same ? 1 : d.reduce((a, b) => a + b, 0) / m;
-      rounds.push({ t0, tComp: t0 + compTime, t1: t, slotLen, dMean, slots,
-                    active, x: copy(x), ...errors(p, x) });
+      // share of the clients' compute capacity in use during the compute
+      // phase: client i needs 1/s_i per step, i.e. it is busy tau/s_i out of
+      // tau/s_min (same work) or d_i/s_i out of each slot (proportional)
+      const util = same
+        ? s.reduce((a, si) => a + sMin / si, 0) / m
+        : d.reduce((a, di, i) => a + di / s[i] / slotLen, 0) / m;
+      rounds.push({ t0, tComp: t0 + compTime, t1: t, slotLen, dMean, util,
+                    slots, active, x: copy(x), ...errors(p, x) });
     }
     return { kind, rounds, commTime, lr0 };
   }

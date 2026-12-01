@@ -6,7 +6,7 @@
 <title>Sporadic Decentralized Learning</title>
 <meta name="description" content="Interactive simulation of DSpodFL and Spod-GT: decentralized learning where each client computes and communicates in proportion to its resources.">
 <!-- bump ?v= on every change so browsers never mix old and new files -->
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -118,16 +118,21 @@
 
     <div class="tiles">
       <div class="panel tile">
-        <span class="tile-label">Time to reach 5% error</span>
-        <div class="tile-pair">
-          <span><b class="num same" id="t-same">–</b><small>same work</small></span>
-          <span><b class="num prop" id="t-prop">–</b><small>proportional</small></span>
-        </div>
-        <span class="tile-note" id="t-note"></span>
+        <span class="tile-label">Time to reach</span>
+        <table class="tt">
+          <thead><tr><th></th><th class="same">Same work</th><th class="prop">Proportional</th><th></th></tr></thead>
+          <tbody>
+            <tr><th>5% error</th><td id="t5-same">–</td><td id="t5-prop">–</td><td id="t5-x" class="x"></td></tr>
+            <tr><th>1% error</th><td id="t1-same">–</td><td id="t1-prop">–</td><td id="t1-x" class="x"></td></tr>
+          </tbody>
+        </table>
       </div>
       <div class="panel tile">
-        <span class="tile-label">Compute spent waiting under same work</span>
-        <b class="num" id="idle">–</b>
+        <span class="tile-label">Compute capacity in use so far</span>
+        <div class="tile-pair">
+          <span><b class="num same" id="u-same">–</b><small>same work</small></span>
+          <span><b class="num prop" id="u-prop">–</b><small>proportional</small></span>
+        </div>
       </div>
     </div>
 
@@ -159,7 +164,7 @@
   </section>
 </main>
 
-<script src="sim.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="sim.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
