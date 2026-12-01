@@ -1,6 +1,5 @@
 /*
- * Sporadic decentralized learning simulator (browser port of
- * toy_example/spodsim.py).
+ * Sporadic decentralized learning simulator.
  *
  * Two schemes on the same network, data and resources:
  *   same work     every round, every client takes tau gradient steps and
@@ -143,7 +142,7 @@
           for (let i = 1; i < m; i++) { link(0, i); link(i, (i % (m - 1)) + 1); }
         } else {
           // hub -> every rim client, rim ring i -> i+1, every other rim
-          // client -> hub (as toy_example/spodsim.make_directed_wheel)
+          // client -> hub
           for (let k = 0; k < m - 1; k++) {
             const i = k + 1, next = ((k + 1) % (m - 1)) + 1;
             adj[next][i] = true;

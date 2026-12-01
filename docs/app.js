@@ -9,7 +9,7 @@
   const PRESETS = {
     stragglers: { graph: "Random", m: 12, zeta: 1.5, Hc: 20, Hl: 1, tau: 4, c: 5, seed: 11,
       diminishing: false, increasing: false },
-    links: { graph: "Random", m: 15, zeta: 0.2, Hc: 1, Hl: 10, tau: 4, c: 5, seed: 3,
+    links: { graph: "Random", m: 15, zeta: 2.0, Hc: 5, Hl: 20, tau: 4, c: 5, seed: 16,
       diminishing: false, increasing: false },
     noniid: { graph: "Random", m: 12, zeta: 2.0, Hc: 8, Hl: 3, tau: 4, c: 5, seed: 4,
       diminishing: false, increasing: false },
