@@ -6,7 +6,7 @@
 <title>Sporadic Decentralized Learning</title>
 <meta name="description" content="Interactive simulation of DSpodFL and Spod-GT: decentralized learning where each client computes and communicates in proportion to its resources.">
 <!-- bump ?v= on every change so browsers never mix old and new files -->
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -123,7 +123,11 @@
           <thead><tr><th></th><th class="same">Same work</th><th class="prop">Proportional</th><th></th></tr></thead>
           <tbody>
             <tr><th>5% error</th><td id="t5-same">–</td><td id="t5-prop">–</td><td id="t5-x" class="x"></td></tr>
-            <tr><th>1% error</th><td id="t1-same">–</td><td id="t1-prop">–</td><td id="t1-x" class="x"></td></tr>
+            <tr><th>1% error</th><td id="t1-same">–</td>
+              <td><span id="t1-prop">–</span>
+                <label class="switch" title="Each client's computing probability rises from its speed toward 1">
+                  <input type="checkbox" id="inc-toggle" role="switch"><span class="track"></span><span id="inc-label">Increasing participation</span></label></td>
+              <td id="t1-x" class="x"></td></tr>
           </tbody>
         </table>
       </div>
@@ -164,7 +168,7 @@
   </section>
 </main>
 
-<script src="sim.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="sim.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -78,6 +78,13 @@
       writeForm({ ...PRESETS[btn.dataset.preset], diminishing, increasing });
       rerun();
     }));
+  // the switch in the 1% row is a shortcut for the "Increasing participation" checkbox
+  const incToggle = document.getElementById("inc-toggle");
+  incToggle.addEventListener("change", (ev) => {
+    ev.stopPropagation();
+    form.elements.increasing.checked = incToggle.checked;
+    rerun();
+  });
   document.getElementById("dice").addEventListener("click", () => {
     form.elements.seed.value = 1 + Math.floor(Math.random() * 9999);
     rerun();
@@ -360,6 +367,11 @@
       set(`${key}-x`, isFinite(ts) && isFinite(tp)
         ? (ts >= tp ? `${(ts / tp).toFixed(1)}× faster` : `${(tp / ts).toFixed(1)}× slower`) : "", "x");
     }
+    incToggle.checked = run.cfg.increasing;
+    // right after "requires increasing participation", a short label avoids saying it twice
+    document.getElementById("inc-label").textContent =
+      !run.cfg.increasing && !isFinite(run.timeToTarget(run.prop, 0.01 * run.e0))
+        ? "turn on" : "Increasing participation";
     document.getElementById("prop-title").textContent =
       `Proportional work · ${run.graph.directed ? "Spod-GT" : "DSpodFL"}`;
   }
