@@ -11,8 +11,7 @@ Model of one round: tau local computation steps + one communication step,
 costing  tau * 1 + c  time units (c = communication / computation cost).
   DFL:       tau local gradient steps, then one gossip step.
   consensus: one exchange of values, then tau local weighted-averaging steps
-             with the last received neighbor values (as in the consensus
-             study).
+             with the last received neighbor values.
 
     python tradeoff_figures.py            # all figures -> ../figures/tradeoff
     python tradeoff_figures.py dfl        # only DFL (or: directed, consensus)

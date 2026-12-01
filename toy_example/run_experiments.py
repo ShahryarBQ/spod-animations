@@ -1,7 +1,7 @@
 """
 Sporadic DFL experiments (DSpodFL / Spod-GT and their baselines): error vs.
 latency, error floor, Spod-GT on a directed graph. Not part of the
-presentation figures (see tradeoff_figures.py, heterogeneity_figure.py).
+main figures (see tradeoff_figures.py, heterogeneity_figure.py).
 
     python run_experiments.py            # all
     python run_experiments.py latency    # one experiment (see EXPERIMENTS)

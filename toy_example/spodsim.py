@@ -381,8 +381,8 @@ def run_local_steps_gt(prob, adj, local_steps, rounds, lr=0.1, seed=0,
 
 
 def run_consensus(x0, adj, local_steps, rounds, trace=False):
-    """Average consensus with multiple local computation steps (as in the
-    consensus study): each round, clients exchange values once
+    """Average consensus with multiple local computation steps: each
+    round, clients exchange values once
     (communication), then perform `local_steps` weighted-averaging steps
     using their own most recent value and the last values received from
     neighbors (computation):

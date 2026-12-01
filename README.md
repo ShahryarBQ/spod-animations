@@ -7,10 +7,8 @@ Toy examples and (later) interactive animations for
 
 ```
 docs/                interactive page (GitHub Pages)
-papers/              the two papers (PDF, kept local, not in git)
-presentation/        slides (kept local, not in git)
 toy_example/         spodsim.py (simulator) and the figure scripts
-figures/tradeoff/    presentation figures
+figures/tradeoff/    figures
 ```
 
 Needs only `numpy` and `matplotlib` (tested with Python 3.10, numpy 1.23, matplotlib 3.5).
@@ -47,7 +45,7 @@ cost of a communication relative to a computation step.
 - **DFL:** τ local gradient steps, then one gossip step with Metropolis–Hastings weights. Metric: optimality
   error ‖θ̄ − θ\*‖².
 - **Consensus:** one exchange of values, then τ local weighted-averaging steps using the last received
-  neighbor values, as in the consensus deck. Metric: RMSE to the true average.
+  neighbor values. Metric: RMSE to the true average.
 
 c = 1 and c = 10 are illustrative (communication as cheap as a step, and 10× more expensive), not calibrated
 to a real system.
@@ -73,7 +71,7 @@ every τ iterations. `python tradeoff_figures.py directed`; `python heterogeneit
   non-IID data and the 1% target it still stalls (from H = 10): the bias toward fast clients' data comes from
   sporadic computation, not from local steps, so gradient tracking does not remove it.
 
-## Other code (not in the presentation figures)
+## Other code
 
 `spodsim.py` also implements DSpodFL (with DGD, RG, Sporadic SGD and DFedAvg as special cases) and Spod-GT over
 directed graphs (push-pull weights), with the papers' normalized-delay metric and a wall-clock straggler
