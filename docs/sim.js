@@ -325,12 +325,15 @@
     const ones = new Array(m).fill(true);
     // schedules (k = computation slots so far):
     //   step size    alpha_k = alpha_0 / sqrt(1 + k / K)       (if diminishing)
-    //   participation d_i(k) = 1 - (1 - s_i) phi_k,  phi_k = 1 / sqrt(1 + k / K)
+    //   participation d_i(k) = 1 - (1 - s_i) phi_k,  phi_k = 1 / (1 + k / K_d)  (if increasing)
     // as in DSpodFL App. I (d_i = 1 - eta_i alpha_k, increasing over time).
+    // Participation ramps faster (K_d = 30) than the step size decays, so the
+    // random-participation noise fades well within the run.
     // A client computing more often than its speed allows stretches the
     // slot: slot length = max_i d_i / s_i (>= 1).
     const K = cfg.decaySlots;
     const decay = (k) => 1 / Math.sqrt(1 + k / K);
+    const ramp = (k) => 1 / (1 + k / cfg.rampSlots);
     let slot = 0;
 
     let x = copy(p.theta0);
@@ -345,7 +348,7 @@
     for (let k = 0; k < cfg.maxRounds && t < cfg.tEnd; k++) {
       // ---- computation phase
       const d = same ? null : s.map((si) =>
-        cfg.increasing ? 1 - (1 - si) * decay(slot) : si);
+        cfg.increasing ? 1 - (1 - si) * ramp(slot) : si);
       const slotLen = same ? 1 / sMin
                            : Math.max(1, ...d.map((di, i) => di / s[i]));
       const compTime = tau * slotLen;
@@ -408,13 +411,13 @@
 
   /**
    * cfg: { graph, m, zeta, Hc, Hl, tau, c, seed, diminishing, increasing,
-   *        decaySlots }
+   *        decaySlots, rampSlots }
    * Same work runs until its optimality error falls below 1e-4 of the
    * initial error or 3x its time to 1% (at most 300 rounds); proportional
    * runs for the same wall-clock time.
    */
   function simulate(cfg) {
-    cfg = { diminishing: false, increasing: false, decaySlots: 100, ...cfg };
+    cfg = { diminishing: false, increasing: false, decaySlots: 100, rampSlots: 30, ...cfg };
     const rng = makeRng(cfg.seed);
     const g = makeGraph(cfg.graph, cfg.m, rng);
     const p = makeProblem(cfg.m, cfg.zeta, rng);
