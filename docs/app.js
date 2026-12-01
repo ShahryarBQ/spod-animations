@@ -46,32 +46,42 @@
   function syncOutputs() {
     const e = form.elements;
     e.m_out.value = e.m.value;
-    e.zeta_out.value = (+e.zeta.value).toFixed(1);
-    e.Hc_out.value = e.Hc.value === "1" ? "equal speeds" : e.Hc.value + "×";
-    e.Hl_out.value = e.Hl.value === "1" ? "equal speeds" : e.Hl.value + "×";
+    const z = +e.zeta.value;
+    e.zeta_out.value = z === 0 ? "IID" : `ζ = ${z.toFixed(1)}`;
+    e.Hc_out.value = e.Hc.value === "1" ? "equal" : e.Hc.value + "×";
+    e.Hl_out.value = e.Hl.value === "1" ? "equal" : e.Hl.value + "×";
     e.tau_out.value = e.tau.value;
     e.c_out.value = e.c.value + (e.c.value === "1" ? " step" : " steps");
-    const directed = Sim.GRAPHS[e.graph.value];
-    document.getElementById("algo-hint").textContent = directed
-      ? "Directed: Spod-GT (push-pull gradient tracking)."
-      : "Undirected: DSpodFL (gossip averaging).";
   }
 
+  function markPreset() {
+    // highlight the preset button while the setup still matches it
+    // (the schedules are a separate choice and do not count)
+    const cfg = readForm();
+    form.querySelectorAll("[data-preset]").forEach((b) => {
+      const p = PRESETS[b.dataset.preset];
+      b.classList.toggle("active", Object.keys(p).every((k) =>
+        k === "diminishing" || k === "increasing" || p[k] === cfg[k]));
+    });
+  }
+
+  function rerun() { markPreset(); start(readForm()); }
+
+  // any change re-runs the simulation (sliders on release)
   form.addEventListener("input", syncOutputs);
-  form.addEventListener("submit", (ev) => { ev.preventDefault(); start(readForm()); });
-  // Enter inside a range input does not submit a form by default
-  form.addEventListener("keydown", (ev) => {
-    if (ev.key === "Enter" && ev.target.tagName !== "BUTTON") {
-      ev.preventDefault(); start(readForm());
-    }
-  });
+  form.addEventListener("change", rerun);
+  form.addEventListener("submit", (ev) => { ev.preventDefault(); rerun(); });
   form.querySelectorAll("[data-preset]").forEach((btn) =>
     btn.addEventListener("click", () => {
-      form.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      writeForm(PRESETS[btn.dataset.preset]);
-      start(readForm());
+      // keep the user's schedule choices when switching presets
+      const { diminishing, increasing } = readForm();
+      writeForm({ ...PRESETS[btn.dataset.preset], diminishing, increasing });
+      rerun();
     }));
+  document.getElementById("dice").addEventListener("click", () => {
+    form.elements.seed.value = 1 + Math.floor(Math.random() * 9999);
+    rerun();
+  });
 
   // ------------------------------------------------------------ network
   function svgEl(tag, attrs, parent) {
@@ -302,8 +312,10 @@
     ctx.textAlign = "center"; ctx.textBaseline = "top";
     for (let k = 0; k <= 4; k++) {
       const tt = (run.tEnd * k) / 4;
+      ctx.textAlign = k === 0 ? "left" : k === 4 ? "right" : "center";
       ctx.fillText(Math.round(tt), X(tt), h - pad.b + 6);
     }
+    ctx.textAlign = "center";
     ctx.fillText("time (steps of the fastest client)", pad.l + pw / 2, h - 13);
 
     if (key === "opt") {   // 1% target
@@ -335,18 +347,21 @@
   function writeStats() {
     const tgt = 0.01 * run.e0;
     const ts = run.timeToTarget(run.same, tgt), tp = run.timeToTarget(run.prop, tgt);
-    const fmt = (x) => (isFinite(x) ? Math.round(x).toString() : "not reached");
-    let txt = `Time to reach 1% of the initial error: <b class="same">same work ${fmt(ts)}</b> · ` +
-      `<b class="prop">proportional ${fmt(tp)}</b>`;
-    if (isFinite(ts) && isFinite(tp)) txt += ` (${(ts / tp).toFixed(1)}× ${ts >= tp ? "faster" : "slower"})`;
-    else if (!isFinite(tp) && isFinite(ts))
-      txt += " — sporadic computation levels off above 1% here (data heterogeneity floor)";
-    if (run.cfg.Hc > 1)
-      txt += `. Under same work, ${Math.round(100 * run.idle)}% of the clients' compute time is spent waiting.`;
-    document.getElementById("stats").innerHTML = txt;
-    document.getElementById("prop-sub").textContent = run.graph.directed
-      ? "Spod-GT: client i steps with probability equal to its speed; link e is used with probability equal to its speed"
-      : "DSpodFL: client i steps with probability equal to its speed; link e is used with probability equal to its speed";
+    const fmt = (x) => (isFinite(x) ? Math.round(x).toLocaleString() : "never");
+    document.getElementById("t-same").textContent = fmt(ts);
+    document.getElementById("t-prop").textContent = fmt(tp);
+    let note = "";
+    if (isFinite(ts) && isFinite(tp))
+      note = ts >= tp ? `proportional is ${(ts / tp).toFixed(1)}× faster`
+                      : `proportional is ${(tp / ts).toFixed(1)}× slower`;
+    else if (!isFinite(tp))
+      note = run.cfg.increasing ? "error floor: try a longer run or more participation"
+                                : "error floor — turn on increasing participation";
+    document.getElementById("t-note").textContent = note;
+    document.getElementById("idle").textContent =
+      run.cfg.Hc > 1 ? `${Math.round(100 * run.idle)}%` : "0%";
+    document.getElementById("prop-title").textContent =
+      `Proportional work · ${run.graph.directed ? "Spod-GT" : "DSpodFL"}`;
   }
 
   // ------------------------------------------------------------ loop
@@ -405,7 +420,6 @@
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => run && render());
 
   writeForm(PRESETS.undirected);
-  form.querySelector('[data-preset="undirected"]').classList.add("active");
-  start(readForm());
+  rerun();
   requestAnimationFrame(frame);
 })();
